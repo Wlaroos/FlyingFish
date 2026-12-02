@@ -233,7 +233,11 @@ public class FishingManager : MonoBehaviour
         {
             //_canFish = false;
 
-            string spotText = hotspot != null ? " (Hotspot Bonus Active!)" : "";
+            if (hotspot != null)
+            {
+                Destroy(hotspot.gameObject);
+            }
+
             _fishPopup.InitCatch(caughtFish.fishName, caughtFish.fishImage, caughtFish.rarity, caughtFish.minMaxWeight);
         }
         else

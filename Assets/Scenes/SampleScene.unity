@@ -609,7 +609,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_ComponentVersion: 3
+  m_ComponentVersion: 2
   m_LightType: 4
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
@@ -4340,9 +4340,11 @@ MonoBehaviour:
   _defaultSprite: {fileID: 3433597805001075986, guid: a43414ec8ddaa6a4e8a6f83081404391, type: 3}
   _outOfRangeSprite: {fileID: -7030421075088229959, guid: a43414ec8ddaa6a4e8a6f83081404391, type: 3}
   _inRangeSprite: {fileID: -1422151607811118223, guid: a43414ec8ddaa6a4e8a6f83081404391, type: 3}
+  _iceBreakMinigameSprite: {fileID: 4643512889193156404, guid: a43414ec8ddaa6a4e8a6f83081404391, type: 3}
   _tileHighlightRenderer: {fileID: 439515689}
   _tileOverlaySprite: {fileID: -21988996, guid: b32e78e9ad354f245bd2de9eda7eeaf4, type: 3}
   _crosshairScale: 3
+  _iceBreakMinigamePrefab: {fileID: 613838400702018100, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
 --- !u!114 &1031438952
 MonoBehaviour:
   m_ObjectHideFlags: 0

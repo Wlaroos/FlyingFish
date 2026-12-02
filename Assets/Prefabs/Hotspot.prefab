@@ -141,7 +141,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 007838f2f436a9e44bf49b7b462f2658, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FishingHotspot
-  _waitTimeMultiplier: 0.5
+  _waitTimeMultiplier: 0.25
   _rareDropMultiplier: 1.5
   _initialSprites:
   - {fileID: -2723159444110733872, guid: 08c1684b9d717e146b39160906e8193e, type: 3}
