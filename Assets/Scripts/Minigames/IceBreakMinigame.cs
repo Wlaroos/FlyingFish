@@ -13,6 +13,7 @@ public class IceBreakMinigame : BaseMinigame
     [Header("Visuals")]
     [SerializeField] private Sprite[] _iceBreakSprites;
     [SerializeField] private Transform _iceContainer;
+    [SerializeField] private ParticleSystem _iceBreakParticleSystem;
 
     private readonly List<Image> _iceBreakImages = new List<Image>();
     private readonly List<Button> _iceBreakButtons = new List<Button>();
@@ -129,6 +130,7 @@ public class IceBreakMinigame : BaseMinigame
         {
             int randomIndex = Random.Range(0, _iceBreakSprites.Length);
             clickedImage.sprite = _iceBreakSprites[randomIndex];
+            Instantiate(_iceBreakParticleSystem, clickedImage.transform.position, Quaternion.identity);
         }
 
         _clickedImages.Add(clickedImage);

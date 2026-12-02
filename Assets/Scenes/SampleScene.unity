@@ -532,6 +532,42 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2861879506461951864, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2861879506461951864, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2861879506461951864, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2861879506461951864, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7361482607729515306, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7361482607729515306, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7361482607729515306, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7361482607729515306, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8320015049356848636, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: _iceBreakParticleSystem
+      value: 
+      objectReference: {fileID: 8674535201617249256, guid: 7f8ca16abe9cd1148914c9070ea0482a, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

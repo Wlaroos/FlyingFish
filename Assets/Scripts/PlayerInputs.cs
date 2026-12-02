@@ -32,14 +32,20 @@ public class PlayerInputs : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
     private void OnEnable()
     {
-        InputActions.Player.Enable();
-        InputActions.Player.SetCallbacks(this);
+        if(InputActions != null)
+        {  
+            InputActions.Player.Enable();
+            InputActions.Player.SetCallbacks(this);
+        }
     }
 
     private void OnDisable()
     {
-        InputActions.Player.Disable();
-        InputActions.Player.RemoveCallbacks(this);
+        if(InputActions != null)
+        {
+            InputActions.Player.Disable();
+            InputActions.Player.RemoveCallbacks(this);
+        }
     }
 
     public void OnMove(InputAction.CallbackContext context)
