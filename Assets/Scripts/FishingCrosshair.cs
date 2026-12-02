@@ -49,7 +49,7 @@ public class FishingCrosshair : MonoBehaviour
     [Header("Minigames")]
     [SerializeField] private MinigameManager _minigameManager;
     [SerializeField] private IceBreakMinigame _iceBreakMinigame;
-    [SerializeField] private CanvasGroup _iceBreakCanvasGroup;
+    private CanvasGroup _iceBreakCanvasGroup;
 
     private Canvas _rootCanvas;
     private Camera _mainCamera;
@@ -64,16 +64,13 @@ public class FishingCrosshair : MonoBehaviour
         _rootCanvas = GetComponentInParent<Canvas>();
         Cursor.visible = false;
 
-        if (_crosshairImage == null) _crosshairImage = GetComponent<Image>();
-        if (_canvasRectTransform == null && _rootCanvas != null) _canvasRectTransform = _rootCanvas.GetComponent<RectTransform>();
-        if (_fishingManager == null) _fishingManager = FindFirstObjectByType<FishingManager>();
-        if (_minigameManager == null) _minigameManager = MinigameManager.Instance != null ? MinigameManager.Instance : FindFirstObjectByType<MinigameManager>();
-        if (_iceBreakCanvasGroup == null && _iceBreakMinigame != null) _iceBreakCanvasGroup = _iceBreakMinigame.GetComponent<CanvasGroup>();
+        _crosshairImage = GetComponent<Image>();
+        _canvasRectTransform = _rootCanvas.GetComponent<RectTransform>();
+        _fishingManager = FindFirstObjectByType<FishingManager>();
+        _minigameManager = MinigameManager.Instance != null ? MinigameManager.Instance : FindFirstObjectByType<MinigameManager>();
+        _iceBreakCanvasGroup = _iceBreakMinigame.GetComponent<CanvasGroup>();
 
-        if (_tileHighlightRenderer != null && _tileOverlaySprite != null)
-        {
-            _tileHighlightRenderer.sprite = _tileOverlaySprite;
-        }
+        _tileHighlightRenderer.sprite = _tileOverlaySprite;
     }
 
     private void Update()
