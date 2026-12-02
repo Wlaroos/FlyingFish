@@ -32,12 +32,11 @@ public class IceBreakMinigame : BaseMinigame
     {
         if (_isCached) return;
 
-        Transform container = _iceContainer != null ? _iceContainer : transform.GetChild(0);
         _iceBreakImages.Clear();
         _iceBreakButtons.Clear();
         _initialSprites.Clear();
 
-        foreach (Transform child in container)
+        foreach (Transform child in _iceContainer)
         {
             Image img = child.GetComponent<Image>();
             if (img == null) continue;
