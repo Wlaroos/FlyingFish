@@ -34,9 +34,9 @@ public class FishingCrosshair : MonoBehaviour
 
     [Header("Crosshair Visuals (Stays on Mouse)")]
     [SerializeField] private Image _crosshairImage;
-    [SerializeField] private Sprite _defaultSprite;      // Not over valid target
-    [SerializeField] private Sprite _outOfRangeSprite;   // Over valid target, but too far
-    [SerializeField] private Sprite _inRangeSprite;      // Valid target & in range
+    [SerializeField] private Sprite _defaultSprite;         // Not over valid target
+    [SerializeField] private Sprite _outOfRangeSprite;      // Over valid target, but too far
+    [SerializeField] private Sprite _inRangeSprite;         // Valid target & in range
     [SerializeField] private Sprite _iceBreakMinigameSprite; // Axe sprite for ice break minigame
 
     [Header("Tile Overlay Visuals (Appears on Solid Ice in World)")]
@@ -47,13 +47,14 @@ public class FishingCrosshair : MonoBehaviour
     [SerializeField] private float _crosshairScale = 1.0f;
 
     [Header("Minigames")]
-    [SerializeField] private GameObject _iceBreakMinigamePrefab;
-    private IceBreakMinigame _iceBreakMinigameInstance;
+    [SerializeField] private MinigameManager _minigameManager;
+    [SerializeField] private IceBreakMinigame _iceBreakMinigame;
+    [SerializeField] private CanvasGroup _iceBreakCanvasGroup;
 
     private Canvas _rootCanvas;
     private Camera _mainCamera;
     private Vector2 _spritePivotOffset;
-    
+
     private Vector3Int _currentHoveredCell;
     private CrosshairState _currentState;
 
@@ -66,6 +67,8 @@ public class FishingCrosshair : MonoBehaviour
         if (_crosshairImage == null) _crosshairImage = GetComponent<Image>();
         if (_canvasRectTransform == null && _rootCanvas != null) _canvasRectTransform = _rootCanvas.GetComponent<RectTransform>();
         if (_fishingManager == null) _fishingManager = FindFirstObjectByType<FishingManager>();
+        if (_minigameManager == null) _minigameManager = MinigameManager.Instance != null ? MinigameManager.Instance : FindFirstObjectByType<MinigameManager>();
+        if (_iceBreakCanvasGroup == null && _iceBreakMinigame != null) _iceBreakCanvasGroup = _iceBreakMinigame.GetComponent<CanvasGroup>();
 
         if (_tileHighlightRenderer != null && _tileOverlaySprite != null)
         {
@@ -85,7 +88,7 @@ public class FishingCrosshair : MonoBehaviour
         if (Mouse.current == null) return;
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
 
-        if (_rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay || 
+        if (_rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ||
            (_rootCanvas.renderMode == RenderMode.ScreenSpaceCamera && _rootCanvas.worldCamera == null))
         {
             transform.position = mouseScreenPos + _spritePivotOffset;
@@ -101,20 +104,22 @@ public class FishingCrosshair : MonoBehaviour
 
     private void UpdateCrosshairState()
     {
-        // Hide the tile overlay by default each frame
         if (_tileHighlightRenderer != null) _tileHighlightRenderer.gameObject.SetActive(false);
 
-        // Check if the mouse is currently over a UI element using a GraphicRaycaster check
         if (IsPointerOverUIElement())
         {
-            if(_iceBreakMinigameInstance != null)
+            bool isIceMinigameInteractive = _iceBreakCanvasGroup != null &&
+                                            _iceBreakCanvasGroup.alpha > 0.001f &&
+                                            _iceBreakCanvasGroup.interactable;
+
+            if (isIceMinigameInteractive)
             {
                 SetCrosshairVisuals(_iceBreakMinigameSprite);
                 SetCrosshairColor(Color.white);
                 _currentState = CrosshairState.Default;
                 return;
             }
-            else 
+            else
             {
                 SetCrosshairVisuals(_defaultSprite);
                 SetCrosshairColor(Color.red);
@@ -123,7 +128,6 @@ public class FishingCrosshair : MonoBehaviour
             }
         }
 
-        // If references are missing, fallback to default state
         if (_fishingManager == null || _playerMovement == null || _tilemap == null)
         {
             SetCrosshairVisuals(_defaultSprite);
@@ -132,10 +136,9 @@ public class FishingCrosshair : MonoBehaviour
             return;
         }
 
-        // Reset color to normal when interacting with the game world properly
         SetCrosshairColor(Color.white);
 
-        Vector2 mouseScreenPos = Mouse.current != null ? (Vector2)Mouse.current.position.ReadValue() : Input.mousePosition;
+        Vector2 mouseScreenPos = Mouse.current != null ? (Vector2)Mouse.current.position.ReadValue() : (Vector2)Input.mousePosition;
         Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(new Vector3(mouseScreenPos.x, mouseScreenPos.y, -_mainCamera.transform.position.z));
         mouseWorldPos.z = 0f;
 
@@ -146,7 +149,6 @@ public class FishingCrosshair : MonoBehaviour
         Vector3Int cellPos = _tilemap.WorldToCell(mouseWorldPos);
         TileBase tile = _tilemap.GetTile(cellPos);
 
-        // If hovering over a valid tile (Solid Ice or Ice Hole)
         if (tile != null)
         {
             _currentHoveredCell = cellPos;
@@ -162,7 +164,6 @@ public class FishingCrosshair : MonoBehaviour
                 }
                 else
                 {
-                    // Show tile overlay only when hovering over solid ice in range and valid
                     if (_tileHighlightRenderer != null)
                     {
                         _tileHighlightRenderer.gameObject.SetActive(true);
@@ -174,7 +175,7 @@ public class FishingCrosshair : MonoBehaviour
                 }
                 return;
             }
-            else // Existing ice hole or other designated tiles
+            else
             {
                 WaterType? detectedWater = GetWaterAtPosition(mouseWorldPos);
                 bool isOverWater = detectedWater.HasValue;
@@ -203,15 +204,14 @@ public class FishingCrosshair : MonoBehaviour
             }
         }
 
-        // Default State (Not over any tile / Empty tilemap space)
         SetCrosshairVisuals(_defaultSprite);
         _currentState = CrosshairState.Default;
     }
 
-    // Helper method that uses a Raycast to check for UI elements
     private bool IsPointerOverUIElement()
     {
-        // Gather mouse position from either Input System or legacy Input
+        if (Mouse.current == null || EventSystem.current == null) return false;
+
         Vector2 mousePos = Mouse.current.position.ReadValue();
 
         PointerEventData eventData = new PointerEventData(EventSystem.current)
@@ -220,11 +220,8 @@ public class FishingCrosshair : MonoBehaviour
         };
 
         List<RaycastResult> results = new List<RaycastResult>();
-
-        // Raycast using all GraphicRaycasters in the scene
         EventSystem.current.RaycastAll(eventData, results);
 
-        // Filter out objects that shouldn't block, or just return true if any valid UI graphic is hit
         return results.Count > 0;
     }
 
@@ -253,7 +250,8 @@ public class FishingCrosshair : MonoBehaviour
 
         foreach (var dir in directions)
         {
-            if (_tilemap.GetTile(centerCell + dir) == _iceHoleTile || _tilemap.GetTile(centerCell + dir) == _iceHole2Tile || _tilemap.GetTile(centerCell + dir) == _iceHole3Tile)
+            TileBase neighborTile = _tilemap.GetTile(centerCell + dir);
+            if (neighborTile == _iceHoleTile || neighborTile == _iceHole2Tile || neighborTile == _iceHole3Tile)
             {
                 return true;
             }
@@ -263,9 +261,13 @@ public class FishingCrosshair : MonoBehaviour
 
     private void HandleInputActions()
     {
+        if (_minigameManager != null && _minigameManager.IsMinigameActive)
+        {
+            return;
+        }
+
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
-            // If hovering over solid ice in range, click to break it into an ice hole
             if (_currentState == CrosshairState.HoverSolidIce && _tilemap != null && PlayerInputs.Instance.CanFish)
             {
                 if (_preventAdjacentIceHoles && HasAdjacentIceHole(_currentHoveredCell))
@@ -274,16 +276,17 @@ public class FishingCrosshair : MonoBehaviour
                     return;
                 }
 
-                // USE ICEBREAKMINIGAME HERE
+                if (_iceBreakMinigame != null)
+                {
+                    _iceBreakMinigame.transform.SetSiblingIndex(0);
 
-                _iceBreakMinigameInstance = Instantiate(_iceBreakMinigamePrefab, _canvasRectTransform).GetComponent<IceBreakMinigame>();
-                _iceBreakMinigameInstance.transform.SetSiblingIndex(0);
-                _iceBreakMinigameInstance.Init(_tilemap, _refreezeManager, _currentHoveredCell, _iceHoleTile);
+                    if (_minigameManager != null)
+                    {
+                        _minigameManager.OpenMinigame(_iceBreakMinigame);
+                    }
 
-                //_tilemap.SetTile(_currentHoveredCell, _iceHoleTile);
-                //_refreezeManager.StartRefreezingTile(_currentHoveredCell);
-
-                //Debug.Log($"Broke solid ice at cell {_currentHoveredCell} into an ice hole");
+                    _iceBreakMinigame.Init(_tilemap, _refreezeManager, _currentHoveredCell, _iceHoleTile);
+                }
             }
         }
     }

@@ -10,42 +10,122 @@ public class IceBreakMinigame : BaseMinigame
     private Vector3Int _currentHoveredCell;
     private TileBase _iceHoleTile;
 
+    [Header("Visuals")]
     [SerializeField] private Sprite[] _iceBreakSprites;
-    private List<Image> _iceBreakImages = new List<Image>();
-    private List<Image> _clickedImages = new List<Image>();
+    [SerializeField] private Transform _iceContainer;
 
-    // This might be changed to an event or an action instead of setting it up like this
-    public void Init(Tilemap tm, IceRefreeze rm, Vector3Int chc, TileBase iht)
+    private readonly List<Image> _iceBreakImages = new List<Image>();
+    private readonly List<Button> _iceBreakButtons = new List<Button>();
+    private readonly List<Sprite> _initialSprites = new List<Sprite>();
+    private readonly List<Image> _clickedImages = new List<Image>();
+
+    private bool _isCached;
+    private bool _isRunning;
+
+    protected override void Awake()
     {
-        PlayerInputs.Instance.DisableInputs();
-        
-        _tilemap = tm;
-        _refreezeManager = rm;
-        _currentHoveredCell = chc;
-        _iceHoleTile = iht;
+        base.Awake();
+        CacheIceElements();
+    }
 
-        _clickedImages.Clear();
+    private void CacheIceElements()
+    {
+        if (_isCached) return;
 
-        foreach (Transform child in transform.GetChild(0))
+        Transform container = _iceContainer != null ? _iceContainer : transform.GetChild(0);
+        _iceBreakImages.Clear();
+        _iceBreakButtons.Clear();
+        _initialSprites.Clear();
+
+        foreach (Transform child in container)
         {
             Image img = child.GetComponent<Image>();
-            Button button = img.GetComponent<Button>();
-            _iceBreakImages.Add(img);
+            if (img == null) continue;
 
+            Button button = img.GetComponent<Button>();
             if (button == null)
             {
                 button = img.gameObject.AddComponent<Button>();
                 button.targetGraphic = img;
             }
 
-            Image capturedImage = img;
-            button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => OnIceImageClicked(capturedImage));
+            _iceBreakImages.Add(img);
+            _iceBreakButtons.Add(button);
+            _initialSprites.Add(img.sprite);
+        }
+
+        _isCached = true;
+    }
+
+    public void Init(Tilemap tm, IceRefreeze rm, Vector3Int chc, TileBase iht)
+    {
+        CacheIceElements();
+        ResetMinigame();
+
+        _tilemap = tm;
+        _refreezeManager = rm;
+        _currentHoveredCell = chc;
+        _iceHoleTile = iht;
+        _isRunning = true;
+
+        if (PlayerInputs.Instance != null)
+        {
+            PlayerInputs.Instance.DisableInputs();
+        }
+
+        RebindButtons();
+        SetVisible(true);
+    }
+
+    private void RebindButtons()
+    {
+        for (int i = 0; i < _iceBreakImages.Count; i++)
+        {
+            Image img = _iceBreakImages[i];
+            Button btn = _iceBreakButtons[i];
+
+            if (img == null || btn == null) continue;
+
+            btn.interactable = true;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => OnIceImageClicked(img, btn));
         }
     }
 
-    private void OnIceImageClicked(Image clickedImage)
+    public override void ResetMinigame()
     {
+        base.ResetMinigame();
+        CacheIceElements();
+
+        _isRunning = false;
+        _tilemap = null;
+        _refreezeManager = null;
+        _currentHoveredCell = Vector3Int.zero;
+        _iceHoleTile = null;
+        _clickedImages.Clear();
+
+        for (int i = 0; i < _iceBreakImages.Count; i++)
+        {
+            Image img = _iceBreakImages[i];
+            Button btn = _iceBreakButtons[i];
+
+            if (img != null && i < _initialSprites.Count)
+            {
+                img.sprite = _initialSprites[i];
+            }
+
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.interactable = false;
+            }
+        }
+    }
+
+    private void OnIceImageClicked(Image clickedImage, Button clickedButton)
+    {
+        if (!_isRunning || _clickedImages.Contains(clickedImage)) return;
+
         if (_iceBreakSprites != null && _iceBreakSprites.Length > 0)
         {
             int randomIndex = Random.Range(0, _iceBreakSprites.Length);
@@ -53,7 +133,12 @@ public class IceBreakMinigame : BaseMinigame
         }
 
         _clickedImages.Add(clickedImage);
-        Destroy(clickedImage.GetComponent<Button>());
+
+        if (clickedButton != null)
+        {
+            clickedButton.interactable = false;
+            clickedButton.onClick.RemoveAllListeners();
+        }
 
         if (_iceBreakImages.Count > 0 && _clickedImages.Count >= _iceBreakImages.Count)
         {
@@ -63,18 +148,54 @@ public class IceBreakMinigame : BaseMinigame
 
     protected override void FailMinigame()
     {
+        if (!_isRunning) return;
+        _isRunning = false;
+
         base.FailMinigame();
+
+        if (PlayerInputs.Instance != null)
+        {
+            PlayerInputs.Instance.EnableInputs();
+        }
+
+        CloseViaManager();
     }
 
     protected override void CompleteMinigame()
     {
+        if (!_isRunning) return;
+        _isRunning = false;
+
         base.CompleteMinigame();
 
-        _tilemap.SetTile(_currentHoveredCell, _iceHoleTile);
-        _refreezeManager.StartRefreezingTile(_currentHoveredCell);
+        if (_tilemap != null)
+        {
+            _tilemap.SetTile(_currentHoveredCell, _iceHoleTile);
+        }
 
-        PlayerInputs.Instance.EnableInputs();
+        if (_refreezeManager != null)
+        {
+            _refreezeManager.StartRefreezingTile(_currentHoveredCell);
+        }
 
-        Destroy(gameObject);
+        if (PlayerInputs.Instance != null)
+        {
+            PlayerInputs.Instance.EnableInputs();
+        }
+
+        CloseViaManager();
+    }
+
+    private void CloseViaManager()
+    {
+        if (MinigameManager.Instance != null)
+        {
+            MinigameManager.Instance.CloseMinigame(this);
+        }
+        else
+        {
+            SetVisible(false);
+            ResetMinigame();
+        }
     }
 }

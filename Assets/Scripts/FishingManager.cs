@@ -32,7 +32,6 @@ public class FishingManager : MonoBehaviour
     private FishingBobber _activeBobber;
     private bool _isFishing = false;
     private LineRenderer _rangeLineRenderer;
-    //private bool _canFish = true;
 
     private void Awake()
     {
@@ -125,12 +124,12 @@ public class FishingManager : MonoBehaviour
             }
             else
             {
-                Debug.Log("Cannot fish here, aim at a water zone within range");
+                //Debug.Log("Cannot fish here, aim at a water zone within range");
             }
         }
         else
         {
-            Debug.Log("Target is out of casting range");
+            //Debug.Log("Target is out of casting range");
         }
     }
 
@@ -231,7 +230,6 @@ public class FishingManager : MonoBehaviour
         FishData caughtFish = FishingDropCalculator.GetRandomCatch(activeDb, hotspot);
         if (caughtFish != null)
         {
-            //_canFish = false;
 
             if (hotspot != null)
             {
@@ -261,10 +259,5 @@ public class FishingManager : MonoBehaviour
         
         Debug.LogWarning(waterType + " was not found in the water databases list!");
         return null;
-    }
-
-    public void EnableFishing()
-    {
-        //_canFish = true;
     }
 }

@@ -198,6 +198,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &190315209 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8320015049356848636, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+  m_PrefabInstance: {fileID: 1494511480}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79e9678b77ee42e4ab93f0e97c1ebc38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IceBreakMinigame
+--- !u!225 &190315211 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: -6507389409939752658, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+  m_PrefabInstance: {fileID: 1494511480}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &190315213 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+  m_PrefabInstance: {fileID: 1494511480}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &337576771
 GameObject:
   m_ObjectHideFlags: 0
@@ -294,6 +315,7 @@ RectTransform:
   m_Children:
   - {fileID: 2024109232}
   - {fileID: 1279189675}
+  - {fileID: 190315213}
   - {fileID: 1031438950}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -302,6 +324,52 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &343095745
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 343095747}
+  - component: {fileID: 343095746}
+  m_Layer: 0
+  m_Name: MinigameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &343095746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343095745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79869d02f580f047a21d37b7e54d1e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinigameManager
+  _registeredMinigames:
+  - {fileID: 190315209}
+--- !u!4 &343095747
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343095745}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.11972, y: 0.28369, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &439515688
 GameObject:
   m_ObjectHideFlags: 0
@@ -4344,7 +4412,9 @@ MonoBehaviour:
   _tileHighlightRenderer: {fileID: 439515689}
   _tileOverlaySprite: {fileID: -21988996, guid: b32e78e9ad354f245bd2de9eda7eeaf4, type: 3}
   _crosshairScale: 3
-  _iceBreakMinigamePrefab: {fileID: 613838400702018100, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+  _minigameManager: {fileID: 343095746}
+  _iceBreakMinigame: {fileID: 190315209}
+  _iceBreakCanvasGroup: {fileID: 190315211}
 --- !u!114 &1031438952
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4877,6 +4947,115 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52f2c206f3f13fa478ba0bc2bcadae2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+--- !u!1001 &1494511480
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 337576775}
+    m_Modifications:
+    - target: {fileID: -6507389409939752658, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_Alpha
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6507389409939752658, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6507389409939752658, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_BlocksRaycasts
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 613838400702018100, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_Name
+      value: IceBreakMinigame
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 400
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -9720
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -12.92976
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 30.638521
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2052384143078197495, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b9f0dae46f1e786479f562dec92386cf, type: 3}
 --- !u!1 &1789881893
 GameObject:
   m_ObjectHideFlags: 0
@@ -5536,7 +5715,8 @@ SceneRoots:
   - {fileID: 1102949253}
   - {fileID: 1075939776}
   - {fileID: 2089506227}
-  - {fileID: 10039278}
+  - {fileID: 343095747}
   - {fileID: 1992351298}
   - {fileID: 564185898}
   - {fileID: 439515690}
+  - {fileID: 10039278}
