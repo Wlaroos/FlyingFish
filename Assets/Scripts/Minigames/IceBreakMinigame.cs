@@ -26,10 +26,10 @@ public class IceBreakMinigame : BaseMinigame
     protected override void Awake()
     {
         base.Awake();
-        CacheIceElements();
+        CacheIceRefs();
     }
 
-    private void CacheIceElements()
+    private void CacheIceRefs()
     {
         if (_isCached) return;
 
@@ -59,7 +59,7 @@ public class IceBreakMinigame : BaseMinigame
 
     public void Init(Tilemap tm, IceRefreeze rm, Vector3Int chc, TileBase iht)
     {
-        CacheIceElements();
+        CacheIceRefs();
         ResetMinigame();
 
         _tilemap = tm;
@@ -95,7 +95,7 @@ public class IceBreakMinigame : BaseMinigame
     public override void ResetMinigame()
     {
         base.ResetMinigame();
-        CacheIceElements();
+        CacheIceRefs();
 
         _isRunning = false;
         _tilemap = null;

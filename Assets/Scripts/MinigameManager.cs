@@ -10,7 +10,7 @@ public class MinigameManager : MonoBehaviour
     public event Action<BaseMinigame> OnMinigameClosed;
 
     public BaseMinigame ActiveMinigame { get; private set; }
-    public bool IsMinigameActive => ActiveMinigame != null;
+    public bool IsMinigameActiveBool => ActiveMinigame != null;
 
     [SerializeField] private List<BaseMinigame> _registeredMinigames = new List<BaseMinigame>();
 
@@ -40,16 +40,37 @@ public class MinigameManager : MonoBehaviour
         minigame.SetVisible(false);
     }
 
-    public T GetMinigame<T>() where T : BaseMinigame
+    public BaseMinigame GetMinigame(Type minigameType)
     {
+        if (minigameType == null) return null;
+
         foreach (BaseMinigame minigame in _registeredMinigames)
         {
-            if (minigame is T typedMinigame)
+            if (minigame != null && minigameType.IsInstanceOfType(minigame))
             {
-                return typedMinigame;
+                return minigame;
             }
         }
         return null;
+    }
+
+    public bool IsMinigameActive(Type minigameType)
+    {
+        return minigameType != null &&
+               ActiveMinigame != null &&
+               minigameType.IsInstanceOfType(ActiveMinigame);
+    }
+
+    public bool IsMinigameInteractive(Type minigameType)
+    {
+        if (!IsMinigameActive(minigameType)) return false;
+
+        if (ActiveMinigame.TryGetComponent(out CanvasGroup canvasGroup))
+        {
+            return canvasGroup.alpha > 0.001f && canvasGroup.interactable;
+        }
+
+        return ActiveMinigame.gameObject.activeInHierarchy;
     }
 
     public bool OpenMinigame(BaseMinigame minigame)
@@ -72,6 +93,17 @@ public class MinigameManager : MonoBehaviour
         minigame.OnOpened();
 
         OnMinigameOpened?.Invoke(minigame);
+        return true;
+    }
+
+    public bool OpenMinigame(Type minigameType, Action<BaseMinigame> onConfigure = null)
+    {
+        BaseMinigame minigame = GetMinigame(minigameType);
+        if (minigame == null) return false;
+
+        if (!OpenMinigame(minigame)) return false;
+
+        onConfigure?.Invoke(minigame);
         return true;
     }
 

@@ -48,8 +48,6 @@ public class FishingCrosshair : MonoBehaviour
 
     [Header("Minigames")]
     [SerializeField] private MinigameManager _minigameManager;
-    [SerializeField] private IceBreakMinigame _iceBreakMinigame;
-    private CanvasGroup _iceBreakCanvasGroup;
 
     private Canvas _rootCanvas;
     private Camera _mainCamera;
@@ -68,7 +66,6 @@ public class FishingCrosshair : MonoBehaviour
         _canvasRectTransform = _rootCanvas.GetComponent<RectTransform>();
         _fishingManager = FindFirstObjectByType<FishingManager>();
         _minigameManager = MinigameManager.Instance != null ? MinigameManager.Instance : FindFirstObjectByType<MinigameManager>();
-        _iceBreakCanvasGroup = _iceBreakMinigame.GetComponent<CanvasGroup>();
 
         _tileHighlightRenderer.sprite = _tileOverlaySprite;
     }
@@ -105,9 +102,8 @@ public class FishingCrosshair : MonoBehaviour
 
         if (IsPointerOverUIElement())
         {
-            bool isIceMinigameInteractive = _iceBreakCanvasGroup != null &&
-                                            _iceBreakCanvasGroup.alpha > 0.001f &&
-                                            _iceBreakCanvasGroup.interactable;
+            bool isIceMinigameInteractive = _minigameManager != null &&
+                                            _minigameManager.IsMinigameInteractive(typeof(IceBreakMinigame));
 
             if (isIceMinigameInteractive)
             {
@@ -258,7 +254,7 @@ public class FishingCrosshair : MonoBehaviour
 
     private void HandleInputActions()
     {
-        if (_minigameManager != null && _minigameManager.IsMinigameActive)
+        if (_minigameManager != null && _minigameManager.IsMinigameActiveBool)
         {
             return;
         }
@@ -273,16 +269,14 @@ public class FishingCrosshair : MonoBehaviour
                     return;
                 }
 
-                if (_iceBreakMinigame != null)
+                if (_minigameManager != null)
                 {
-                    _iceBreakMinigame.transform.SetSiblingIndex(0);
-
-                    if (_minigameManager != null)
+                    _minigameManager.OpenMinigame(typeof(IceBreakMinigame), minigame =>
                     {
-                        _minigameManager.OpenMinigame(_iceBreakMinigame);
-                    }
-
-                    _iceBreakMinigame.Init(_tilemap, _refreezeManager, _currentHoveredCell, _iceHoleTile);
+                        IceBreakMinigame iceBreak = (IceBreakMinigame)minigame;
+                        iceBreak.transform.SetSiblingIndex(0);
+                        iceBreak.Init(_tilemap, _refreezeManager, _currentHoveredCell, _iceHoleTile);
+                    });
                 }
             }
         }

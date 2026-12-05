@@ -42,7 +42,6 @@ public class FishingManager : MonoBehaviour
 
     private void Update()
     {
-        // Keep the range indicator centered on the player
         if (_showRangeIndicator && _rangeLineRenderer != null && _playerMovement != null)
         {
             transform.position = _playerMovement.transform.position;
@@ -81,7 +80,6 @@ public class FishingManager : MonoBehaviour
         _rangeLineRenderer.startWidth = 0.05f;
         _rangeLineRenderer.endWidth = 0.05f;
 
-        // Assign a basic unlit/default material if none exists
         if (_rangeLineRenderer.sharedMaterial == null)
         {
             _rangeLineRenderer.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
@@ -114,7 +112,7 @@ public class FishingManager : MonoBehaviour
         if (_playerMovement == null || _isFishing || !PlayerInputs.Instance.CanFish) return;
 
         Vector3 originPos = _playerMovement.transform.position;
-        
+
         if (TryGetTargetCastPosition(originPos, out Vector3 targetPos, out WaterType? targetWater))
         {
             if (targetWater.HasValue)
@@ -122,14 +120,6 @@ public class FishingManager : MonoBehaviour
                 StartCoroutine(FishRoutine(targetWater.Value, targetPos));
                 PlayerInputs.Instance.DisableInputs();
             }
-            else
-            {
-                //Debug.Log("Cannot fish here, aim at a water zone within range");
-            }
-        }
-        else
-        {
-            //Debug.Log("Target is out of casting range");
         }
     }
 
@@ -146,7 +136,6 @@ public class FishingManager : MonoBehaviour
         Vector3 direction = mouseWorldPos - originPoint;
         float distance = direction.magnitude;
 
-        // Strict range check: returns false if clicked outside max range instead of clamping
         if (distance > _maxCastRange)
         {
             return false;
@@ -174,32 +163,69 @@ public class FishingManager : MonoBehaviour
 
         Transform rodTransform = _rodTipTransform != null ? _rodTipTransform : _playerMovement.transform;
 
-        // Instantiate Bobber & Initialize its Line Renderer
         _activeBobber = Instantiate(_bobberPrefab, rodTransform.position, Quaternion.identity);
         _activeBobber.InitializeLine(rodTransform);
 
-        // Perform Cast Physics Arc
         yield return StartCoroutine(_activeBobber.CastToPosition(targetPos, _castDuration));
 
-        // Check for active FishingHotspot where the bobber landed
         FishingHotspot activeHotspot = GetHotspotAtPosition(targetPos);
 
-        // Waiting Phase
         float waitTime = _baseWaitTime;
         if (activeHotspot != null)
             waitTime *= activeHotspot.WaitTimeMultiplier;
 
         yield return new WaitForSeconds(waitTime);
 
-        // Fish Bite Tug Animation
         yield return StartCoroutine(_activeBobber.TriggerBiteAnimation());
 
-        // Catch Processing & Visual Cleanup
-        ProcessCatch(waterZoneType, activeHotspot);
-        
+        // Play the ice fishing minigame and wait for the player's attempt
+        bool caughtInMinigame = false;
+        bool minigameCompleted = false;
+
+        bool opened = MinigameManager.Instance != null &&
+                      MinigameManager.Instance.OpenMinigame(typeof(IceFishingMinigame), minigame =>
+                      {
+                          IceFishingMinigame iceFishing = (IceFishingMinigame)minigame;
+                          iceFishing.Init(
+                              onSuccess: () =>
+                              {
+                                  caughtInMinigame = true;
+                                  minigameCompleted = true;
+                              },
+                              onFail: () =>
+                              {
+                                  caughtInMinigame = false;
+                                  minigameCompleted = true;
+                              }
+                          );
+                      });
+
+        if (opened)
+        {
+            while (!minigameCompleted)
+            {
+                yield return null;
+            }
+        }
+        else
+        {
+            // Fallback if no IceFishingMinigame is registered in MinigameManager
+            caughtInMinigame = true;
+        }
+
+        if (caughtInMinigame)
+        {
+            ProcessCatch(waterZoneType, activeHotspot);
+        }
+
         if (_activeBobber != null)
         {
             Destroy(_activeBobber.gameObject);
+        }
+
+        if (PlayerInputs.Instance != null)
+        {
+            PlayerInputs.Instance.EnableInputs();
         }
 
         _playerMovement.SetCanMove(true);
@@ -230,7 +256,6 @@ public class FishingManager : MonoBehaviour
         FishData caughtFish = FishingDropCalculator.GetRandomCatch(activeDb, hotspot);
         if (caughtFish != null)
         {
-
             if (hotspot != null)
             {
                 Destroy(hotspot.gameObject);
@@ -246,7 +271,6 @@ public class FishingManager : MonoBehaviour
 
     public FishingDatabase GetDatabaseForWaterType(WaterType waterType)
     {
-        // Build the lookup if it hasn't initialized yet
         if (_databaseLookup == null)
         {
             BuildDatabaseLookup();
@@ -256,7 +280,7 @@ public class FishingManager : MonoBehaviour
         {
             return db;
         }
-        
+
         Debug.LogWarning(waterType + " was not found in the water databases list!");
         return null;
     }
