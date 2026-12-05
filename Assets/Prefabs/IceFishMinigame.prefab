@@ -252,7 +252,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07c24c853fb30204c9d003acaf41d0a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceFishingMinigame
-  _bobberTransform: {fileID: 3608361104892440771}
+  _lineTransform: {fileID: 3608361104892440771}
+  _bobberTransform: {fileID: 1707763239371681441}
+  _splashParticles: {fileID: 8674535201617249256, guid: 43e24bb7cfa53d14eafde97aaab1b0dc, type: 3}
   _idleBobAmplitude: 5
   _idleBobFrequency: 2.5
   _nibbleDepth: 12

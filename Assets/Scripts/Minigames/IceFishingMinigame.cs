@@ -15,7 +15,11 @@ public class IceFishingMinigame : BaseMinigame, IPointerDownHandler
     }
 
     [Header("UI References")]
+    [SerializeField] private RectTransform _lineTransform;
     [SerializeField] private RectTransform _bobberTransform;
+
+    [Header("Particles")]
+    [SerializeField] private ParticleSystem _splashParticles;
 
     [Header("Bobber Movement")]
     [SerializeField] private float _idleBobAmplitude = 6f;
@@ -56,9 +60,9 @@ public class IceFishingMinigame : BaseMinigame, IPointerDownHandler
     {
         if (_referencesBound) return;
 
-        if (_bobberTransform != null)
+        if (_lineTransform != null)
         {
-            _initialAnchoredPos = _bobberTransform.anchoredPosition;
+            _initialAnchoredPos = _lineTransform.anchoredPosition;
         }
 
         _referencesBound = true;
@@ -100,15 +104,15 @@ public class IceFishingMinigame : BaseMinigame, IPointerDownHandler
         _onSuccessCallback = null;
         _onFailCallback = null;
 
-        if (_bobberTransform != null)
+        if (_lineTransform != null)
         {
-            _bobberTransform.anchoredPosition = _initialAnchoredPos;
+            _lineTransform.anchoredPosition = _initialAnchoredPos;
         }
     }
 
     private void Update()
     {
-        if (_state == FishingState.Idle || _bobberTransform == null) return;
+        if (_state == FishingState.Idle || _lineTransform == null) return;
 
         float idleWave = (_state == FishingState.Waiting)
             ? Mathf.Sin(Time.time * _idleBobFrequency) * _idleBobAmplitude
@@ -117,7 +121,7 @@ public class IceFishingMinigame : BaseMinigame, IPointerDownHandler
         float desiredY = _targetOffsetY + idleWave;
         _currentOffsetY = Mathf.Lerp(_currentOffsetY, desiredY, Time.deltaTime * _moveSmoothSpeed);
 
-        _bobberTransform.anchoredPosition = _initialAnchoredPos + new Vector2(0f, _currentOffsetY);
+        _lineTransform.anchoredPosition = _initialAnchoredPos + new Vector2(0f, _currentOffsetY);
     }
 
     private IEnumerator FishingSequence()
@@ -143,6 +147,7 @@ public class IceFishingMinigame : BaseMinigame, IPointerDownHandler
         _state = FishingState.Biting;
         _targetOffsetY = -_fullBiteDepth;
 
+        Instantiate(_splashParticles, _bobberTransform.position, Quaternion.identity);
         float elapsed = 0f;
         while (elapsed < _biteReactionWindow)
         {
