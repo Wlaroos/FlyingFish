@@ -178,27 +178,52 @@ public class FishingManager : MonoBehaviour
 
         yield return StartCoroutine(_activeBobber.TriggerBiteAnimation());
 
-        // Play the ice fishing minigame and wait for the player's attempt
         bool caughtInMinigame = false;
         bool minigameCompleted = false;
+        bool opened = false;
 
-        bool opened = MinigameManager.Instance != null &&
-                      MinigameManager.Instance.OpenMinigame(typeof(IceFishingMinigame), minigame =>
-                      {
-                          IceFishingMinigame iceFishing = (IceFishingMinigame)minigame;
-                          iceFishing.Init(
-                              onSuccess: () =>
-                              {
-                                  caughtInMinigame = true;
-                                  minigameCompleted = true;
-                              },
-                              onFail: () =>
-                              {
-                                  caughtInMinigame = false;
-                                  minigameCompleted = true;
-                              }
-                          );
-                      });
+        if (MinigameManager.Instance != null)
+        {
+            if (waterZoneType == WaterType.Lake)
+            {
+                opened = MinigameManager.Instance.OpenMinigame(typeof(LakeFishingMinigame), minigame =>
+                {
+                    LakeFishingMinigame lakeFishing = (LakeFishingMinigame)minigame;
+                    lakeFishing.Init(
+                        onSuccess: () =>
+                        {
+                            caughtInMinigame = true;
+                            minigameCompleted = true;
+                        },
+                        onFail: () =>
+                        {
+                            caughtInMinigame = false;
+                            minigameCompleted = true;
+                        }
+                    );
+                });
+            }
+
+            if (!opened)
+            {
+                opened = MinigameManager.Instance.OpenMinigame(typeof(IceFishingMinigame), minigame =>
+                {
+                    IceFishingMinigame iceFishing = (IceFishingMinigame)minigame;
+                    iceFishing.Init(
+                        onSuccess: () =>
+                        {
+                            caughtInMinigame = true;
+                            minigameCompleted = true;
+                        },
+                        onFail: () =>
+                        {
+                            caughtInMinigame = false;
+                            minigameCompleted = true;
+                        }
+                    );
+                });
+            }
+        }
 
         if (opened)
         {
@@ -209,7 +234,7 @@ public class FishingManager : MonoBehaviour
         }
         else
         {
-            // Fallback if no IceFishingMinigame is registered in MinigameManager
+            // Fallback if no matching fishing minigame is registered in MinigameManager
             caughtInMinigame = true;
         }
 
