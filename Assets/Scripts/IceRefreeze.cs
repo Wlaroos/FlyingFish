@@ -5,8 +5,8 @@ using UnityEngine.Tilemaps;
 public class IceRefreeze : MonoBehaviour
 {
     [SerializeField] private Tilemap _tilemap;
-    [SerializeField] private Tile[] _freezeFreshPhaseTiles; // Assign your stage tiles here, ending with Solid Fresh Ice
-    [SerializeField] private Tile[] _freezeSaltPhaseTiles;  // Assign your stage tiles here, ending with Solid Salt Ice
+    [SerializeField] private Tile[] _freezeFreshPhaseTiles; //End with solid ice tile
+    [SerializeField] private Tile[] _freezeSaltPhaseTiles; 
     [SerializeField] private float _refreezeTime = 45f;
 
     private void Awake()
