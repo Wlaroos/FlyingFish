@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6837316050386099313}
   - component: {fileID: -6104592992546414138}
   m_Layer: 0
-  m_Name: IceHole
+  m_Name: IceHole_Salt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91,4 +91,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d2378d9f41ede44db5e069d52058dfa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterZone
-  waterType: 2
+  waterType: 1

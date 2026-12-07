@@ -130,7 +130,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 17
+        y: 25
         width: 8
         height: 8
       alignment: 0
@@ -152,7 +152,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 10
-        y: 17
+        y: 25
         width: 8
         height: 8
       alignment: 0
@@ -174,7 +174,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 18
-        y: 17
+        y: 25
         width: 8
         height: 8
       alignment: 0
@@ -196,7 +196,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 26
-        y: 9
+        y: 17
         width: 8
         height: 8
       alignment: 0
@@ -240,7 +240,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 9
+        y: 17
         width: 8
         height: 8
       alignment: 0
@@ -262,7 +262,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 10
-        y: 9
+        y: 17
         width: 8
         height: 8
       alignment: 0
@@ -284,7 +284,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 18
-        y: 9
+        y: 17
         width: 8
         height: 8
       alignment: 0
@@ -297,6 +297,94 @@ TextureImporter:
       bones: []
       spriteID: a65db836cec9ba748ba8a1ebbb53ff23
       internalID: -1860669811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IceHoleSalt1
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 9
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 339826c2550029d42aa9e0463169404f
+      internalID: -1026435445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IceHoleSalt2
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 9
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 070297799213c7442a65575e3bef8ae5
+      internalID: 1648785288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IceHoleSalt3
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 9
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3d87fdee221b9746934f35e6d77ef99
+      internalID: 1318899061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IceSaltSolid
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 9
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c785ad226c6a434d83433c9deacb47d
+      internalID: 845456538
       vertices: []
       indices: 
       edges: []
@@ -322,7 +410,11 @@ TextureImporter:
       IceHole1: 711304484
       IceHole2: 898488756
       IceHole3: -1860669811
+      IceHoleSalt1: -1026435445
+      IceHoleSalt2: 1648785288
+      IceHoleSalt3: 1318899061
       IceHover: -21988996
+      IceSaltSolid: 845456538
       IceSolid: -1889576702
       Lake: 30322857
       Wall: 5441223297315994465

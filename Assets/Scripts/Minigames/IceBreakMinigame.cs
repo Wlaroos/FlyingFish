@@ -8,7 +8,9 @@ public class IceBreakMinigame : BaseMinigame
     private Tilemap _tilemap;
     private IceRefreeze _refreezeManager;
     private Vector3Int _currentHoveredCell;
-    private TileBase _iceHoleTile;
+    private TileBase _iceHoleFreshTile;
+    private TileBase _iceHoleSaltTile;
+    private bool _isSaltIce;
 
     [Header("Visuals")]
     [SerializeField] private Sprite[] _iceBreakSprites;
@@ -31,7 +33,7 @@ public class IceBreakMinigame : BaseMinigame
 
     private void CacheIceRefs()
     {
-        if (_isCached) return;
+        if (_isCached || _iceContainer == null) return;
 
         _iceBreakImages.Clear();
         _iceBreakButtons.Clear();
@@ -57,7 +59,10 @@ public class IceBreakMinigame : BaseMinigame
         _isCached = true;
     }
 
-    public void Init(Tilemap tm, IceRefreeze rm, Vector3Int chc, TileBase iht)
+    /// <summary>
+    /// Initializes the ice-breaking minigame for either fresh or salt water ice.
+    /// </summary>
+    public void Init(Tilemap tm, IceRefreeze rm, Vector3Int chc, TileBase iht, bool isSalt = false)
     {
         CacheIceRefs();
         ResetMinigame();
@@ -65,7 +70,17 @@ public class IceBreakMinigame : BaseMinigame
         _tilemap = tm;
         _refreezeManager = rm;
         _currentHoveredCell = chc;
-        _iceHoleTile = iht;
+        _isSaltIce = isSalt;
+
+        if (isSalt)
+        {
+            _iceHoleSaltTile = iht;
+        }
+        else
+        {
+            _iceHoleFreshTile = iht;
+        }
+
         _isRunning = true;
 
         if (PlayerInputs.Instance != null)
@@ -101,7 +116,9 @@ public class IceBreakMinigame : BaseMinigame
         _tilemap = null;
         _refreezeManager = null;
         _currentHoveredCell = Vector3Int.zero;
-        _iceHoleTile = null;
+        _iceHoleFreshTile = null;
+        _iceHoleSaltTile = null;
+        _isSaltIce = false;
         _clickedImages.Clear();
 
         for (int i = 0; i < _iceBreakImages.Count; i++)
@@ -130,7 +147,11 @@ public class IceBreakMinigame : BaseMinigame
         {
             int randomIndex = Random.Range(0, _iceBreakSprites.Length);
             clickedImage.sprite = _iceBreakSprites[randomIndex];
-            Instantiate(_iceBreakParticleSystem, clickedImage.transform.position, Quaternion.identity);
+
+            if (_iceBreakParticleSystem != null)
+            {
+                Instantiate(_iceBreakParticleSystem, clickedImage.transform.position, Quaternion.identity);
+            }
         }
 
         _clickedImages.Add(clickedImage);
@@ -169,14 +190,16 @@ public class IceBreakMinigame : BaseMinigame
 
         base.CompleteMinigame();
 
-        if (_tilemap != null)
+        TileBase targetHoleTile = _isSaltIce ? _iceHoleSaltTile : _iceHoleFreshTile;
+
+        if (_tilemap != null && targetHoleTile != null)
         {
-            _tilemap.SetTile(_currentHoveredCell, _iceHoleTile);
+            _tilemap.SetTile(_currentHoveredCell, targetHoleTile);
         }
 
         if (_refreezeManager != null)
         {
-            _refreezeManager.StartRefreezingTile(_currentHoveredCell);
+            _refreezeManager.StartRefreezingTile(_currentHoveredCell, _isSaltIce);
         }
 
         if (PlayerInputs.Instance != null)

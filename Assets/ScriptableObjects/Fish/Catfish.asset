@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Catfish
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Catfish
-  fishImage: {fileID: 0}
+  fishImage: {fileID: 7940375419394770732, guid: cc4184396e1c5cb47befbe20ffd4f4cf, type: 3}
   requiredWaterType: 0
   rarity: 0
   dropChance: 33.333332

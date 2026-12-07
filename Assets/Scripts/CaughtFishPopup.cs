@@ -17,7 +17,7 @@ public class CaughtFishPopup : MonoBehaviour
         HidePopup();
     }
 
-    public void InitCatch(string name, Sprite sprite, Rarity rarity, Vector2 weight)
+    public float InitCatch(string name, Sprite sprite, Rarity rarity, Vector2 weight)
     {
         _fishName.text = ($"You caught a {name}!");
 
@@ -31,6 +31,7 @@ public class CaughtFishPopup : MonoBehaviour
         _fishWeight.text = ($"Weight - {roundedWeight}lbs!");
 
         ShowPopup();
+        return roundedWeight;
     }
 
     public void ShowPopup()

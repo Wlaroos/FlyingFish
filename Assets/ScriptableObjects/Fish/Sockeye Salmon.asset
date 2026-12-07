@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4be35d0789f909b4d943ff13f4410064, type: 3}
-  m_Name: Salmon
+  m_Name: Sockeye Salmon
   m_EditorClassIdentifier: Assembly-CSharp::FishData
-  fishName: Salmon
-  fishImage: {fileID: 5188932095739407888, guid: 46deb0a5f74c616459dab6b650d84024, type: 3}
+  fishName: Sockeye Salmon
+  fishImage: {fileID: 6614657786179357850, guid: ef38afc254af3b045a0ac2e8beda8379, type: 3}
   requiredWaterType: 0
   rarity: 0
   dropChance: 33.333332

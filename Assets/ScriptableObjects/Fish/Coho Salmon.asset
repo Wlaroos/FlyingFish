@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Coho Salmon
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Coho Salmon
-  fishImage: {fileID: 0}
+  fishImage: {fileID: 3991977713314153149, guid: c8d7e9bf134f4c440b65019df3aee516, type: 3}
   requiredWaterType: 1
   rarity: 1
   dropChance: 100

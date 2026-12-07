@@ -23,10 +23,14 @@ public class FishingCrosshair : MonoBehaviour
 
     [Header("Tilemap & Tiles")]
     [SerializeField] private Tilemap _tilemap;
-    [SerializeField] private TileBase _solidIceTile;
-    [SerializeField] private TileBase _iceHoleTile;
-    [SerializeField] private TileBase _iceHole2Tile;
-    [SerializeField] private TileBase _iceHole3Tile;
+    [SerializeField] private TileBase _solidFreshIceTile;
+    [SerializeField] private TileBase _iceFreshHoleTile;
+    [SerializeField] private TileBase _iceFreshHole2Tile;
+    [SerializeField] private TileBase _iceFreshHole3Tile;
+    [SerializeField] private TileBase _solidSaltIceTile;
+    [SerializeField] private TileBase _iceSaltHoleTile;
+    [SerializeField] private TileBase _iceSaltHole2Tile;
+    [SerializeField] private TileBase _iceSaltHole3Tile;
     [SerializeField] private IceRefreeze _refreezeManager;
 
     [Header("Ice Hole Rules")]
@@ -34,9 +38,9 @@ public class FishingCrosshair : MonoBehaviour
 
     [Header("Crosshair Visuals (Stays on Mouse)")]
     [SerializeField] private Image _crosshairImage;
-    [SerializeField] private Sprite _defaultSprite;         // Not over valid target
-    [SerializeField] private Sprite _outOfRangeSprite;      // Over valid target, but too far
-    [SerializeField] private Sprite _inRangeSprite;         // Valid target & in range
+    [SerializeField] private Sprite _defaultSprite;           // Not over valid target
+    [SerializeField] private Sprite _outOfRangeSprite;        // Over valid target, but too far
+    [SerializeField] private Sprite _inRangeSprite;           // Valid target & in range
     [SerializeField] private Sprite _iceBreakMinigameSprite; // Axe sprite for ice break minigame
 
     [Header("Tile Overlay Visuals (Appears on Solid Ice in World)")]
@@ -54,6 +58,7 @@ public class FishingCrosshair : MonoBehaviour
     private Vector2 _spritePivotOffset;
 
     private Vector3Int _currentHoveredCell;
+    private bool _hoveredTileIsSalt;
     private CrosshairState _currentState;
 
     private void Awake()
@@ -63,11 +68,24 @@ public class FishingCrosshair : MonoBehaviour
         Cursor.visible = false;
 
         _crosshairImage = GetComponent<Image>();
-        _canvasRectTransform = _rootCanvas.GetComponent<RectTransform>();
-        _fishingManager = FindFirstObjectByType<FishingManager>();
-        _minigameManager = MinigameManager.Instance != null ? MinigameManager.Instance : FindFirstObjectByType<MinigameManager>();
+        if (_rootCanvas != null)
+        {
+            _canvasRectTransform = _rootCanvas.GetComponent<RectTransform>();
+        }
 
-        _tileHighlightRenderer.sprite = _tileOverlaySprite;
+        if (_fishingManager == null)
+        {
+            _fishingManager = FindFirstObjectByType<FishingManager>();
+        }
+
+        _minigameManager = MinigameManager.Instance != null
+            ? MinigameManager.Instance
+            : FindFirstObjectByType<MinigameManager>();
+
+        if (_tileHighlightRenderer != null)
+        {
+            _tileHighlightRenderer.sprite = _tileOverlaySprite;
+        }
     }
 
     private void Update()
@@ -79,7 +97,7 @@ public class FishingCrosshair : MonoBehaviour
 
     private void UpdateCrosshairPosition()
     {
-        if (Mouse.current == null) return;
+        if (Mouse.current == null || _rootCanvas == null) return;
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
 
         if (_rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ||
@@ -121,7 +139,7 @@ public class FishingCrosshair : MonoBehaviour
             }
         }
 
-        if (_fishingManager == null || _playerMovement == null || _tilemap == null)
+        if (_fishingManager == null || _playerMovement == null || _tilemap == null || _mainCamera == null)
         {
             SetCrosshairVisuals(_defaultSprite);
             SetCrosshairColor(Color.white);
@@ -131,8 +149,12 @@ public class FishingCrosshair : MonoBehaviour
 
         SetCrosshairColor(Color.white);
 
-        Vector2 mouseScreenPos = Mouse.current != null ? (Vector2)Mouse.current.position.ReadValue() : (Vector2)Input.mousePosition;
-        Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(new Vector3(mouseScreenPos.x, mouseScreenPos.y, -_mainCamera.transform.position.z));
+        Vector2 mouseScreenPos = Mouse.current != null
+            ? (Vector2)Mouse.current.position.ReadValue()
+            : (Vector2)Input.mousePosition;
+        Vector3 mouseWorldPos = _mainCamera.ScreenToWorldPoint(
+            new Vector3(mouseScreenPos.x, mouseScreenPos.y, -_mainCamera.transform.position.z)
+        );
         mouseWorldPos.z = 0f;
 
         Vector2 originPos = _playerMovement.transform.position;
@@ -146,8 +168,12 @@ public class FishingCrosshair : MonoBehaviour
         {
             _currentHoveredCell = cellPos;
 
-            if (tile == _solidIceTile)
+            bool isFreshSolid = tile == _solidFreshIceTile;
+            bool isSaltSolid = tile == _solidSaltIceTile;
+
+            if (isFreshSolid || isSaltSolid)
             {
+                _hoveredTileIsSalt = isSaltSolid;
                 bool hasAdjacentHole = _preventAdjacentIceHoles && HasAdjacentIceHole(cellPos);
 
                 if (!isInRange || hasAdjacentHole)
@@ -231,6 +257,18 @@ public class FishingCrosshair : MonoBehaviour
         return null;
     }
 
+    private bool IsIceHoleTile(TileBase tile)
+    {
+        if (tile == null) return false;
+
+        return tile == _iceFreshHoleTile ||
+               tile == _iceFreshHole2Tile ||
+               tile == _iceFreshHole3Tile ||
+               tile == _iceSaltHoleTile ||
+               tile == _iceSaltHole2Tile ||
+               tile == _iceSaltHole3Tile;
+    }
+
     private bool HasAdjacentIceHole(Vector3Int centerCell)
     {
         Vector3Int[] directions = new Vector3Int[]
@@ -244,7 +282,7 @@ public class FishingCrosshair : MonoBehaviour
         foreach (var dir in directions)
         {
             TileBase neighborTile = _tilemap.GetTile(centerCell + dir);
-            if (neighborTile == _iceHoleTile || neighborTile == _iceHole2Tile || neighborTile == _iceHole3Tile)
+            if (IsIceHoleTile(neighborTile))
             {
                 return true;
             }
@@ -261,7 +299,10 @@ public class FishingCrosshair : MonoBehaviour
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
-            if (_currentState == CrosshairState.HoverSolidIce && _tilemap != null && PlayerInputs.Instance.CanFish)
+            if (_currentState == CrosshairState.HoverSolidIce &&
+                _tilemap != null &&
+                PlayerInputs.Instance != null &&
+                PlayerInputs.Instance.CanFish)
             {
                 if (_preventAdjacentIceHoles && HasAdjacentIceHole(_currentHoveredCell))
                 {
@@ -269,13 +310,15 @@ public class FishingCrosshair : MonoBehaviour
                     return;
                 }
 
+                TileBase targetHoleTile = _hoveredTileIsSalt ? _iceSaltHoleTile : _iceFreshHoleTile;
+
                 if (_minigameManager != null)
                 {
                     _minigameManager.OpenMinigame(typeof(IceBreakMinigame), minigame =>
                     {
                         IceBreakMinigame iceBreak = (IceBreakMinigame)minigame;
                         iceBreak.transform.SetSiblingIndex(0);
-                        iceBreak.Init(_tilemap, _refreezeManager, _currentHoveredCell, _iceHoleTile);
+                        iceBreak.Init(_tilemap, _refreezeManager, _currentHoveredCell, targetHoleTile, _hoveredTileIsSalt);
                     });
                 }
             }

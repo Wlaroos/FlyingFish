@@ -5,8 +5,9 @@ using UnityEngine.Tilemaps;
 public class IceRefreeze : MonoBehaviour
 {
     [SerializeField] private Tilemap _tilemap;
-    [SerializeField] private Tile[] _freezePhaseTiles; // Assign your stage tiles here, ending with Solid Ice
-    [SerializeField] private float _refreezeTime = 3f;
+    [SerializeField] private Tile[] _freezeFreshPhaseTiles; // Assign your stage tiles here, ending with Solid Fresh Ice
+    [SerializeField] private Tile[] _freezeSaltPhaseTiles;  // Assign your stage tiles here, ending with Solid Salt Ice
+    [SerializeField] private float _refreezeTime = 45f;
 
     private void Awake()
     {
@@ -16,33 +17,30 @@ public class IceRefreeze : MonoBehaviour
         }
     }
 
-    public void StartRefreezingTile(Vector3Int cellPosition)
+    public void StartRefreezingTile(Vector3Int cellPosition, bool isSalt = false)
     {
-        StartCoroutine(RefreezeRoutine(cellPosition));
+        StartCoroutine(RefreezeRoutine(cellPosition, isSalt));
     }
 
-    private IEnumerator RefreezeRoutine(Vector3Int cellPosition)
+    private IEnumerator RefreezeRoutine(Vector3Int cellPosition, bool isSalt)
     {
-        float timeCount = 0;
-        int totalPhases = _freezePhaseTiles.Length;
+        float timeCount = 0f;
+        Tile[] phaseTiles = isSalt ? _freezeSaltPhaseTiles : _freezeFreshPhaseTiles;
+        int totalPhases = phaseTiles != null ? phaseTiles.Length : 0;
 
-        if (totalPhases == 0) yield break;
+        if (totalPhases == 0 || _tilemap == null) yield break;
 
         while (timeCount < _refreezeTime)
         {
-            yield return null; // Wait for the next frame
+            yield return null;
             timeCount += Time.deltaTime;
 
             float progress = Mathf.Clamp01(timeCount / _refreezeTime);
-
-            // Determine which phase tile to show based on elapsed time
             int phaseIndex = Mathf.Clamp(Mathf.FloorToInt(progress * totalPhases), 0, totalPhases - 1);
 
-            // Update the tile at this specific grid coordinate
-            _tilemap.SetTile(cellPosition, _freezePhaseTiles[phaseIndex]);
+            _tilemap.SetTile(cellPosition, phaseTiles[phaseIndex]);
         }
 
-        // Ensure the final fully-frozen tile is set at 100%
-        _tilemap.SetTile(cellPosition, _freezePhaseTiles[totalPhases - 1]);
+        _tilemap.SetTile(cellPosition, phaseTiles[totalPhases - 1]);
     }
 }

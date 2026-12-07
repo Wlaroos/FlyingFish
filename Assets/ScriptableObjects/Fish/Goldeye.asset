@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Goldeye
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Goldeye
-  fishImage: {fileID: 0}
+  fishImage: {fileID: 6307663174837518608, guid: bfc066304af0f104284e05d9482bfeae, type: 3}
   requiredWaterType: 2
   rarity: 2
   dropChance: 50

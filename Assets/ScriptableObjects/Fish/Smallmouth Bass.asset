@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Smallmouth Bass
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Smallmouth Bass
-  fishImage: {fileID: 0}
+  fishImage: {fileID: 21300000, guid: b7d6c2c7a0cd51f4385274189adabead, type: 3}
   requiredWaterType: 2
   rarity: 1
   dropChance: 100

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Burbot
   m_EditorClassIdentifier: Assembly-CSharp::FishData
   fishName: Burbot
-  fishImage: {fileID: 0}
+  fishImage: {fileID: 4375406457856615761, guid: ebd153d1181b5d0409c853e5da8774db, type: 3}
   requiredWaterType: 2
   rarity: 2
   dropChance: 50

@@ -286,7 +286,17 @@ public class FishingManager : MonoBehaviour
                 Destroy(hotspot.gameObject);
             }
 
-            _fishPopup.InitCatch(caughtFish.fishName, caughtFish.fishImage, caughtFish.rarity, caughtFish.minMaxWeight);
+            float caughtWeight = _fishPopup.InitCatch(
+                caughtFish.fishName,
+                caughtFish.fishImage,
+                caughtFish.rarity,
+                caughtFish.minMaxWeight
+            );
+
+            if (FishingJournal.Instance != null)
+            {
+                FishingJournal.Instance.RecordCatch(caughtFish, caughtWeight);
+            }
         }
         else
         {
