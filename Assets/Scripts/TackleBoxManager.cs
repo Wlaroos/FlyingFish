@@ -13,6 +13,7 @@ public class TackleBoxManager : MonoBehaviour
     public RodData EquippedRod;
     public BaitData EquippedBait;
     public LureData EquippedLure;
+    [SerializeField] private SpriteRenderer _playerRodSprite;
 
     public event Action OnGearChanged;
 
@@ -34,6 +35,7 @@ public class TackleBoxManager : MonoBehaviour
         EquippedRod = newRod;
         //Debug.Log($"Equipped Rod: {newRod.gearName}");
         OnGearChanged?.Invoke();
+        _playerRodSprite.sprite = newRod.gearIcon;
     }
 
     public void EquipBait(BaitData newBait)

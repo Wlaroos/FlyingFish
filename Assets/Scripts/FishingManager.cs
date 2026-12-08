@@ -3,6 +3,48 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[System.Serializable]
+public struct WaterGearRequirement
+{
+    public WaterType waterType;
+    public RodData requiredRod;
+    public BaitData requiredBait;
+    public LureData requiredLure;
+    [Tooltip("Leave blank to use a default message.")]
+    public string customWarningMessage;
+
+    public bool IsSatisfiedBy(TackleBoxManager tackleBox, out string missingSummary)
+    {
+        List<string> missing = new List<string>();
+
+        if (tackleBox == null)
+        {
+            missingSummary = "You need to swap your gear before fishing here.";
+            return false;
+        }
+
+        if (requiredRod != null && tackleBox.EquippedRod != requiredRod)
+            missing.Add(requiredRod.gearName);
+
+        if (requiredBait != null && tackleBox.EquippedBait != requiredBait)
+            missing.Add(requiredBait.gearName);
+
+        if (requiredLure != null && tackleBox.EquippedLure != requiredLure)
+            missing.Add(requiredLure.gearName);
+
+        if (missing.Count > 0)
+        {
+            missingSummary = !string.IsNullOrWhiteSpace(customWarningMessage)
+                ? customWarningMessage
+                : $"You need to swap your gear to fish here! Required: {string.Join(", ", missing)}.";
+            return false;
+        }
+
+        missingSummary = string.Empty;
+        return true;
+    }
+}
+
 [RequireComponent(typeof(LineRenderer))]
 public class FishingManager : MonoBehaviour
 {
@@ -11,6 +53,7 @@ public class FishingManager : MonoBehaviour
     [SerializeField] private Transform _rodTipTransform;
     [SerializeField] private FishingBobber _bobberPrefab;
     [SerializeField] private CaughtFishPopup _fishPopup;
+    [SerializeField] private GearWarningPopup _gearWarningPopup;
 
     [Header("Cast Settings")]
     [SerializeField] private float _maxCastRange = 5f;
@@ -28,7 +71,11 @@ public class FishingManager : MonoBehaviour
     [Header("All Water Databases")]
     [SerializeField] private List<FishingDatabase> _waterDatabases = new List<FishingDatabase>();
 
+    [Header("Water Gear Requirements")]
+    [SerializeField] private List<WaterGearRequirement> _waterGearRequirements = new List<WaterGearRequirement>();
+
     private Dictionary<WaterType, FishingDatabase> _databaseLookup;
+    private Dictionary<WaterType, WaterGearRequirement> _gearRequirementLookup;
     private FishingBobber _activeBobber;
     private bool _isFishing = false;
     private LineRenderer _rangeLineRenderer;
@@ -37,6 +84,7 @@ public class FishingManager : MonoBehaviour
     {
         InitializePlayerReference();
         BuildDatabaseLookup();
+        BuildGearRequirementLookup();
         SetupRangeIndicator();
     }
 
@@ -66,6 +114,18 @@ public class FishingManager : MonoBehaviour
             if (db != null && !_databaseLookup.ContainsKey(db.WaterType))
             {
                 _databaseLookup.Add(db.WaterType, db);
+            }
+        }
+    }
+
+    private void BuildGearRequirementLookup()
+    {
+        _gearRequirementLookup = new Dictionary<WaterType, WaterGearRequirement>();
+        foreach (var req in _waterGearRequirements)
+        {
+            if (!_gearRequirementLookup.ContainsKey(req.waterType))
+            {
+                _gearRequirementLookup.Add(req.waterType, req);
             }
         }
     }
@@ -109,7 +169,7 @@ public class FishingManager : MonoBehaviour
 
     private void OnInteractPerformed()
     {
-        if (_playerMovement == null || _isFishing || !PlayerInputs.Instance.CanFish) return;
+        if (_playerMovement == null || _isFishing || PlayerInputs.Instance == null || !PlayerInputs.Instance.CanFish) return;
 
         Vector3 originPos = _playerMovement.transform.position;
 
@@ -117,10 +177,40 @@ public class FishingManager : MonoBehaviour
         {
             if (targetWater.HasValue)
             {
+                if (!HasRequiredGearForWater(targetWater.Value, out string warningMessage))
+                {
+                    if (_gearWarningPopup != null)
+                    {
+                        _gearWarningPopup.Show(warningMessage);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(warningMessage);
+                    }
+                    return;
+                }
+
                 StartCoroutine(FishRoutine(targetWater.Value, targetPos));
                 PlayerInputs.Instance.DisableInputs();
             }
         }
+    }
+
+    public bool HasRequiredGearForWater(WaterType waterType, out string warningMessage)
+    {
+        warningMessage = string.Empty;
+
+        if (_gearRequirementLookup == null)
+        {
+            BuildGearRequirementLookup();
+        }
+
+        if (_gearRequirementLookup.TryGetValue(waterType, out WaterGearRequirement requirement))
+        {
+            return requirement.IsSatisfiedBy(TackleBoxManager.Instance, out warningMessage);
+        }
+
+        return true;
     }
 
     private bool TryGetTargetCastPosition(Vector3 originPoint, out Vector3 targetPos, out WaterType? detectedWater)
