@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Clam
   m_EditorClassIdentifier: Assembly-CSharp::BaitData
   gearName: Clam
-  gearIcon: {fileID: 0}
+  gearIcon: {fileID: 8392875102228281327, guid: db5baf90c0e63a247b16aa9615c1e321, type: 3}
   gearType: 1
   description: 
   preferredWater: 2

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Earthworm
   m_EditorClassIdentifier: Assembly-CSharp::BaitData
   gearName: Earthworm
-  gearIcon: {fileID: 0}
+  gearIcon: {fileID: -3994153459219401523, guid: db5baf90c0e63a247b16aa9615c1e321, type: 3}
   gearType: 1
   description: 
   preferredWater: 0

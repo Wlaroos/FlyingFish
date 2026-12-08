@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Spinner
   m_EditorClassIdentifier: Assembly-CSharp::LureData
   gearName: Spinner
-  gearIcon: {fileID: 0}
+  gearIcon: {fileID: 8585703295302012078, guid: db5baf90c0e63a247b16aa9615c1e321, type: 3}
   gearType: 2
   description: 
   minGuaranteedRarity: 0

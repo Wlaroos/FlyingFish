@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Standard Fishing Rod
   m_EditorClassIdentifier: Assembly-CSharp::RodData
   gearName: Standard Fishing Rod
-  gearIcon: {fileID: 0}
+  gearIcon: {fileID: 7811790972635184131, guid: db5baf90c0e63a247b16aa9615c1e321, type: 3}
   gearType: 0
   description: 
   castRangeMultiplier: 1

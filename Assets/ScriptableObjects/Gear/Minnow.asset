@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Minnow
   m_EditorClassIdentifier: Assembly-CSharp::BaitData
   gearName: Minnow
-  gearIcon: {fileID: 0}
+  gearIcon: {fileID: 4429116758796911547, guid: db5baf90c0e63a247b16aa9615c1e321, type: 3}
   gearType: 1
   description: 
   preferredWater: 1
